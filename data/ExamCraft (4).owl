@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rdf:RDF [
+    <!ENTITY owl "http://www.w3.org/2002/07/owl#">
+    <!ENTITY xsd "http://www.w3.org/2001/XMLSchema#">
+]>
+<rdf:RDF xmlns="http://www.semanticweb.org/examcraft/ontology/"
+         xml:base="http://www.semanticweb.org/examcraft/ontology/"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#">
+
+    <owl:Ontology rdf:about="http://www.semanticweb.org/examcraft/ontology">
+        <rdfs:comment>ExamCraft AI: university exam timetable scheduling prototype.</rdfs:comment>
+    </owl:Ontology>
+
+    <!-- ================= Object Properties ================= -->
+
+    <owl:ObjectProperty rdf:about="hasCourse">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="Course"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="assignedToRoom">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="Room"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="scheduledAt">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="TimeSlot"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="hasStudent">
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="Student"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="belongsToDepartment">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Course"/>
+        <rdfs:range rdf:resource="Department"/>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="belongsToYear">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Student"/>
+        <rdfs:range rdf:resource="AcademicYear"/>
+    </owl:ObjectProperty>
+
+    <!-- ================= Data Properties ================= -->
+
+    <owl:DatatypeProperty rdf:about="roomCapacity">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Room"/>
+        <rdfs:range rdf:resource="&xsd;integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="numberOfStudents">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="&xsd;integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="examDuration">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:comment>Duration in minutes.</rdfs:comment>
+        <rdfs:domain rdf:resource="Exam"/>
+        <rdfs:range rdf:resource="&xsd;integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="startTime">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:comment>24-hour HH:MM.</rdfs:comment>
+        <rdfs:domain rdf:resource="TimeSlot"/>
+        <rdfs:range rdf:resource="&xsd;string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="endTime">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:comment>24-hour HH:MM.</rdfs:comment>
+        <rdfs:domain rdf:resource="TimeSlot"/>
+        <rdfs:range rdf:resource="&xsd;string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="isAvailable">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Room"/>
+        <rdfs:range rdf:resource="&xsd;boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="courseName">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Course"/>
+        <rdfs:range rdf:resource="&xsd;string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="studentID">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="Student"/>
+        <rdfs:range rdf:resource="&xsd;string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="yearNumber">
+        <rdf:type rdf:resource="&owl;FunctionalProperty"/>
+        <rdfs:domain rdf:resource="AcademicYear"/>
+        <rdfs:range rdf:resource="&xsd;integer"/>
+    </owl:DatatypeProperty>
+
+    <!-- ================= Classes ================= -->
+
+    <owl:Class rdf:about="ExamCraft"/>
+
+    <owl:Class rdf:about="Exam">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+        <rdfs:comment>No two exams may share the same room and time slot (see owl:hasKey).</rdfs:comment>
+        <owl:hasKey rdf:parseType="Collection">
+            <rdf:Description rdf:about="assignedToRoom"/>
+            <rdf:Description rdf:about="scheduledAt"/>
+        </owl:hasKey>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="hasCourse"/>
+                <owl:qualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="Course"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="assignedToRoom"/>
+                <owl:qualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="Room"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <!-- The assigned room must be available -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="assignedToRoom"/>
+                <owl:allValuesFrom>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="isAvailable"/>
+                        <owl:hasValue rdf:datatype="&xsd;boolean">true</owl:hasValue>
+                    </owl:Restriction>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="scheduledAt"/>
+                <owl:qualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="TimeSlot"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="hasStudent"/>
+                <owl:minQualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minQualifiedCardinality>
+                <owl:onClass rdf:resource="Student"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="numberOfStudents"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="&xsd;integer"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:minInclusive rdf:datatype="&xsd;integer">1</xsd:minInclusive>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="examDuration"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="&xsd;integer"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:minInclusive rdf:datatype="&xsd;integer">1</xsd:minInclusive>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="Course">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="belongsToDepartment"/>
+                <owl:qualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="Department"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="Student">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="belongsToYear"/>
+                <owl:qualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="AcademicYear"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="Room">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="roomCapacity"/>
+                <owl:allValuesFrom>
+                    <rdfs:Datatype>
+                        <owl:onDatatype rdf:resource="&xsd;integer"/>
+                        <owl:withRestrictions rdf:parseType="Collection">
+                            <rdf:Description>
+                                <xsd:minInclusive rdf:datatype="&xsd;integer">1</xsd:minInclusive>
+                            </rdf:Description>
+                        </owl:withRestrictions>
+                    </rdfs:Datatype>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="TimeSlot">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="Department">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="AcademicYear">
+        <rdfs:subClassOf rdf:resource="ExamCraft"/>
+    </owl:Class>
+
+    <rdf:Description>
+        <rdf:type rdf:resource="&owl;AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="Exam"/>
+            <rdf:Description rdf:about="Course"/>
+            <rdf:Description rdf:about="Student"/>
+            <rdf:Description rdf:about="Room"/>
+            <rdf:Description rdf:about="TimeSlot"/>
+            <rdf:Description rdf:about="Department"/>
+            <rdf:Description rdf:about="AcademicYear"/>
+        </owl:members>
+    </rdf:Description>
+
+    <!-- ================= Rooms ================= -->
+
+    <owl:NamedIndividual rdf:about="Room101">
+        <rdf:type rdf:resource="Room"/>
+        <roomCapacity rdf:datatype="&xsd;integer">100</roomCapacity>
+        <isAvailable rdf:datatype="&xsd;boolean">true</isAvailable>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Room102">
+        <rdf:type rdf:resource="Room"/>
+        <roomCapacity rdf:datatype="&xsd;integer">50</roomCapacity>
+        <isAvailable rdf:datatype="&xsd;boolean">true</isAvailable>
+    </owl:NamedIndividual>
+
+    <!-- ================= TimeSlots ================= -->
+
+    <owl:NamedIndividual rdf:about="Slot_9AM">
+        <rdf:type rdf:resource="TimeSlot"/>
+        <startTime rdf:datatype="&xsd;string">09:00</startTime>
+        <endTime rdf:datatype="&xsd;string">11:00</endTime>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Slot_11AM">
+        <rdf:type rdf:resource="TimeSlot"/>
+        <startTime rdf:datatype="&xsd;string">11:00</startTime>
+        <endTime rdf:datatype="&xsd;string">13:00</endTime>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Slot_1PM">
+        <rdf:type rdf:resource="TimeSlot"/>
+        <startTime rdf:datatype="&xsd;string">13:00</startTime>
+        <endTime rdf:datatype="&xsd;string">15:00</endTime>
+    </owl:NamedIndividual>
+
+    <!-- ================= Departments ================= -->
+
+    <owl:NamedIndividual rdf:about="ComputerScience">
+        <rdf:type rdf:resource="Department"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="InformationSystems">
+        <rdf:type rdf:resource="Department"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="InformationTechnology">
+        <rdf:type rdf:resource="Department"/>
+    </owl:NamedIndividual>
+
+    <!-- ================= Academic Years ================= -->
+
+    <owl:NamedIndividual rdf:about="Year1">
+        <rdf:type rdf:resource="AcademicYear"/>
+        <yearNumber rdf:datatype="&xsd;integer">1</yearNumber>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Year2">
+        <rdf:type rdf:resource="AcademicYear"/>
+        <yearNumber rdf:datatype="&xsd;integer">2</yearNumber>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Year3">
+        <rdf:type rdf:resource="AcademicYear"/>
+        <yearNumber rdf:datatype="&xsd;integer">3</yearNumber>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Year4">
+        <rdf:type rdf:resource="AcademicYear"/>
+        <yearNumber rdf:datatype="&xsd;integer">4</yearNumber>
+    </owl:NamedIndividual>
+
+    <!-- ================= Courses ================= -->
+
+    <owl:NamedIndividual rdf:about="AI">
+        <rdf:type rdf:resource="Course"/>
+        <courseName rdf:datatype="&xsd;string">Artificial Intelligence</courseName>
+        <belongsToDepartment rdf:resource="ComputerScience"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Database">
+        <rdf:type rdf:resource="Course"/>
+        <courseName rdf:datatype="&xsd;string">Database Systems</courseName>
+        <belongsToDepartment rdf:resource="InformationSystems"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="SoftwareEngineering">
+        <rdf:type rdf:resource="Course"/>
+        <courseName rdf:datatype="&xsd;string">Software Engineering</courseName>
+        <belongsToDepartment rdf:resource="InformationTechnology"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="DataStructure">
+        <rdf:type rdf:resource="Course"/>
+        <courseName rdf:datatype="&xsd;string">Data Structures</courseName>
+        <belongsToDepartment rdf:resource="ComputerScience"/>
+    </owl:NamedIndividual>
+
+    <!-- ================= Students ================= -->
+
+    <owl:NamedIndividual rdf:about="Student1">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S001</studentID>
+        <belongsToYear rdf:resource="Year3"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Student2">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S002</studentID>
+        <belongsToYear rdf:resource="Year3"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Student3">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S003</studentID>
+        <belongsToYear rdf:resource="Year4"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Student4">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S004</studentID>
+        <belongsToYear rdf:resource="Year2"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Student5">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S005</studentID>
+        <belongsToYear rdf:resource="Year2"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Student6">
+        <rdf:type rdf:resource="Student"/>
+        <studentID rdf:datatype="&xsd;string">S006</studentID>
+        <belongsToYear rdf:resource="Year1"/>
+    </owl:NamedIndividual>
+
+    <!-- ================= Exams ================= -->
+
+    <owl:NamedIndividual rdf:about="Exam_AI">
+        <rdf:type rdf:resource="Exam"/>
+        <hasCourse rdf:resource="AI"/>
+        <assignedToRoom rdf:resource="Room101"/>
+        <scheduledAt rdf:resource="Slot_9AM"/>
+        <numberOfStudents rdf:datatype="&xsd;integer">80</numberOfStudents>
+        <examDuration rdf:datatype="&xsd;integer">120</examDuration>
+        <hasStudent rdf:resource="Student1"/>
+        <hasStudent rdf:resource="Student2"/>
+        <hasStudent rdf:resource="Student3"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Exam_Database">
+        <rdf:type rdf:resource="Exam"/>
+        <hasCourse rdf:resource="Database"/>
+        <assignedToRoom rdf:resource="Room102"/>
+        <scheduledAt rdf:resource="Slot_1PM"/>
+        <numberOfStudents rdf:datatype="&xsd;integer">50</numberOfStudents>
+        <examDuration rdf:datatype="&xsd;integer">120</examDuration>
+        <hasStudent rdf:resource="Student1"/>
+        <hasStudent rdf:resource="Student2"/>
+        <hasStudent rdf:resource="Student4"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Exam_SE">
+        <rdf:type rdf:resource="Exam"/>
+        <hasCourse rdf:resource="SoftwareEngineering"/>
+        <assignedToRoom rdf:resource="Room102"/>
+        <scheduledAt rdf:resource="Slot_9AM"/>
+        <numberOfStudents rdf:datatype="&xsd;integer">40</numberOfStudents>
+        <examDuration rdf:datatype="&xsd;integer">90</examDuration>
+        <hasStudent rdf:resource="Student5"/>
+        <hasStudent rdf:resource="Student6"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="Exam_DS">
+        <rdf:type rdf:resource="Exam"/>
+        <hasCourse rdf:resource="DataStructure"/>
+        <assignedToRoom rdf:resource="Room101"/>
+        <scheduledAt rdf:resource="Slot_11AM"/>
+        <numberOfStudents rdf:datatype="&xsd;integer">100</numberOfStudents>
+        <examDuration rdf:datatype="&xsd;integer">120</examDuration>
+        <hasStudent rdf:resource="Student4"/>
+        <hasStudent rdf:resource="Student5"/>
+        <hasStudent rdf:resource="Student6"/>
+    </owl:NamedIndividual>
+
+    <!-- All individuals are distinct (OWL has no unique name assumption) -->
+    <rdf:Description>
+        <rdf:type rdf:resource="&owl;AllDifferent"/>
+        <owl:distinctMembers rdf:parseType="Collection">
+            <rdf:Description rdf:about="Room101"/>
+            <rdf:Description rdf:about="Room102"/>
+            <rdf:Description rdf:about="Slot_9AM"/>
+            <rdf:Description rdf:about="Slot_11AM"/>
+            <rdf:Description rdf:about="Slot_1PM"/>
+            <rdf:Description rdf:about="ComputerScience"/>
+            <rdf:Description rdf:about="InformationSystems"/>
+            <rdf:Description rdf:about="InformationTechnology"/>
+            <rdf:Description rdf:about="Year1"/>
+            <rdf:Description rdf:about="Year2"/>
+            <rdf:Description rdf:about="Year3"/>
+            <rdf:Description rdf:about="Year4"/>
+            <rdf:Description rdf:about="AI"/>
+            <rdf:Description rdf:about="Database"/>
+            <rdf:Description rdf:about="SoftwareEngineering"/>
+            <rdf:Description rdf:about="DataStructure"/>
+            <rdf:Description rdf:about="Student1"/>
+            <rdf:Description rdf:about="Student2"/>
+            <rdf:Description rdf:about="Student3"/>
+            <rdf:Description rdf:about="Student4"/>
+            <rdf:Description rdf:about="Student5"/>
+            <rdf:Description rdf:about="Student6"/>
+            <rdf:Description rdf:about="Exam_AI"/>
+            <rdf:Description rdf:about="Exam_Database"/>
+            <rdf:Description rdf:about="Exam_SE"/>
+            <rdf:Description rdf:about="Exam_DS"/>
+        </owl:distinctMembers>
+    </rdf:Description>
+
+</rdf:RDF>

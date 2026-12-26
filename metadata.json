@@ -1,0 +1,6 @@
+{
+  "name": "ExamCraft AI",
+  "description": "University examination timetable scheduling system powered by classical AI search algorithms (BFS, DFS, Greedy, A*) with live search-tree simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
